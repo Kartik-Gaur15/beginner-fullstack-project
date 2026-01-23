@@ -1,1 +1,177 @@
-<h1>Hello Frontend</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petrol Pump Shift Collection</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+    }
+
+    h2 { text-align: center; margin-bottom: 5px; color: #203a43; }
+    p { text-align: center; font-size: 14px; color: #666; margin-bottom: 20px; }
+
+    label { font-size: 14px; font-weight: 600; display: block; margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-bottom: 15px;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      background: #2c5364;
+      color: white;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+
+    button.secondary { background: #888; margin-top: 10px; }
+    button:hover { opacity: 0.9; }
+
+    .hidden { display: none; }
+
+    .summary {
+      background: #f4f7f8;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 15px;
+      font-size: 15px;
+    }
+
+    .row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .row.total { font-weight: bold; border-top: 1px dashed #aaa; padding-top: 6px; }
+
+    .success { text-align: center; color: green; font-size: 14px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div class="card" id="loginScreen">
+    <h2>Shift Login</h2>
+    <p>Fuel Attendant Entry</p>
+
+    <label>Employee Name</label>
+    <input type="text" id="empName" placeholder="Enter your name" />
+
+    <label>Shift</label>
+    <select id="shift">
+      <option value="Morning">Morning</option>
+      <option value="Evening">Evening</option>
+      <option value="Night">Night</option>
+    </select>
+
+    <button onclick="login()">Start Shift</button>
+  </div>
+
+  <!-- ENTRY SCREEN -->
+  <div class="card hidden" id="entryScreen">
+    <h2>Money Entry</h2>
+    <p id="userInfo"></p>
+
+    <label>Payment Mode</label>
+    <select id="mode">
+      <option value="cash">Cash</option>
+      <option value="upi">UPI</option>
+      <option value="card">Card</option>
+    </select>
+
+    <label>Amount (₹)</label>
+    <input type="number" id="amount" placeholder="Enter collected amount" />
+
+    <button onclick="addEntry()">Add Entry</button>
+    <button class="secondary" onclick="logout()">End Shift</button>
+
+    <div class="success" id="entryMsg"></div>
+  </div>
+
+  <!-- SUMMARY SCREEN -->
+  <div class="card hidden" id="summaryScreen">
+    <h2>Shift Summary</h2>
+    <p>Total collection for this shift</p>
+
+    <div class="summary">
+      <div class="row"><span>Cash</span><span>₹ <span id="cashTotal">0</span></span></div>
+      <div class="row"><span>UPI</span><span>₹ <span id="upiTotal">0</span></span></div>
+      <div class="row"><span>Card</span><span>₹ <span id="cardTotal">0</span></span></div>
+      <div class="row total"><span>Grand Total</span><span>₹ <span id="grandTotal">0</span></span></div>
+    </div>
+
+    <button onclick="resetApp()">New Shift</button>
+  </div>
+
+<script>
+  let totals = { cash: 0, upi: 0, card: 0 };
+
+  function login() {
+    const name = document.getElementById('empName').value.trim();
+    if (!name) return alert('Enter employee name');
+
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('entryScreen').classList.remove('hidden');
+    document.getElementById('userInfo').innerText = `Employee: ${name}`;
+  }
+
+  function addEntry() {
+    const mode = document.getElementById('mode').value;
+    const amount = Number(document.getElementById('amount').value);
+
+    if (amount <= 0) return alert('Enter valid amount');
+
+    totals[mode] += amount;
+    document.getElementById('amount').value = '';
+    document.getElementById('entryMsg').innerText = '✔ Entry added';
+
+    setTimeout(() => document.getElementById('entryMsg').innerText = '', 1000);
+  }
+
+  function logout() {
+    document.getElementById('entryScreen').classList.add('hidden');
+    document.getElementById('summaryScreen').classList.remove('hidden');
+
+    const cash = totals.cash;
+    const upi = totals.upi;
+    const card = totals.card;
+
+    document.getElementById('cashTotal').innerText = cash;
+    document.getElementById('upiTotal').innerText = upi;
+    document.getElementById('cardTotal').innerText = card;
+    document.getElementById('grandTotal').innerText = cash + upi + card;
+  }
+
+  function resetApp() {
+    totals = { cash: 0, upi: 0, card: 0 };
+    document.getElementById('summaryScreen').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('empName').value = '';
+  }
+</script>
+</body>
+</html>
+
